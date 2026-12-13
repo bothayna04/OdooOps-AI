@@ -1,0 +1,31 @@
+.env
+secrets/*
+!secrets/.gitkeep
+backups/*
+!backups/.gitkeep
+runtime/*
+!runtime/.gitkeep
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+.venv/
+*.log
+.DS_Store
+
+# Configurations locales et secrets
+.env.*
+!.env.example
+
+# Preuves locales a examiner avant publication
+preuves/
+
+# Fichiers temporaires Windows
+Thumbs.db
+
+# Sauvegardes temporaires de configuration
+compose.yaml.bak
+*.bak
+
+# Parametres locaux de VS Code
+.vscode/

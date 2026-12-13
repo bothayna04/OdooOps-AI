@@ -1,0 +1,42 @@
+name: OdooOps AI - Quality and Build
+on:
+  push:
+  pull_request:
+jobs:
+  lint-test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python test tools
+        run: python -m pip install -r aiops_api/requirements-dev.txt ansible-lint==25.5.0 ansible-core==2.18.11 docker==7.1.0
+      - name: Ruff
+        run: ruff check aiops_api/app aiops_api/tests runner scripts
+      - name: Unit & webhook contract tests
+        env:
+          PYTHONPATH: aiops_api
+          ADMIN_TOKEN: test_admin_token_must_be_long_enough
+          WEBHOOK_TOKEN: test_webhook_token_must_be_long_enough
+          ODOOOPS_SHARED_TOKEN: test_shared_token_must_be_long_enough
+          SQLITE_PATH: /tmp/odooops-ci.sqlite3
+          JOBS_PATH: /tmp/odooops-ci-jobs
+        run: pytest -q aiops_api/tests
+      - name: Validate YAML
+        run: |
+          python - <<'PY'
+          import pathlib,yaml
+          paths=list(pathlib.Path('monitoring').rglob('*.yml'))+list(pathlib.Path('ansible').rglob('*.yml'))+[pathlib.Path('compose.yaml')]
+          for p in paths:
+              with open(p,encoding='utf-8') as f: yaml.safe_load(f)
+          print('YAML syntax OK:',len(paths),'files')
+          PY
+      - name: Ansible syntax
+        run: |
+          ansible-galaxy collection install community.docker
+          for file in ansible/playbooks/*.yml; do ansible-playbook -i ansible/inventory/local.yml --syntax-check "$file"; done
+      - name: Ansible lint
+        run: ansible-lint --offline ansible/playbooks
+      - name: Docker build FastAPI
+        run: docker build -t odooops-ai:test ./aiops_api

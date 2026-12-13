@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_aiops_incident_list" model="ir.ui.view">
+        <field name="name">odoo.aiops.incident.list</field>
+        <field name="model">odoo.aiops.incident</field>
+        <field name="arch" type="xml">
+            <list string="Incidents OdooOps AI" create="0" delete="0">
+                <field name="reference"/>
+                <field name="started_at"/>
+                <field name="alertname"/>
+                <field name="severity" widget="badge"/>
+                <field name="state" widget="badge"/>
+                <field name="attempts"/>
+                <field name="action"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_aiops_incident_form" model="ir.ui.view">
+        <field name="name">odoo.aiops.incident.form</field>
+        <field name="model">odoo.aiops.incident</field>
+        <field name="arch" type="xml">
+            <form string="Incident OdooOps AI" create="0" delete="0">
+                <header>
+                    <button name="action_close" type="object" string="Cloturer"
+                            class="btn-primary" groups="odoo_aiops_incident.group_aiops_operator,base.group_system"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="new,diagnosing,remediating,resolved,manual"/>
+                </header>
+                <sheet>
+                    <h1><field name="reference"/></h1>
+                    <group>
+                        <group>
+                            <field name="started_at"/>
+                            <field name="alertname"/>
+                            <field name="instance"/>
+                            <field name="severity"/>
+                        </group>
+                        <group>
+                            <field name="external_key"/>
+                            <field name="attempts"/>
+                            <field name="action"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Diagnostic">
+                            <field name="diagnosis" nolabel="1" widget="text"/>
+                        </page>
+                        <page string="Resultat">
+                            <field name="result" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_aiops_incident" model="ir.actions.act_window">
+        <field name="name">Incidents AIOps</field>
+        <field name="res_model">odoo.aiops.incident</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_aiops_root" name="OdooOps AI" sequence="72" groups="odoo_aiops_incident.group_aiops_operator,base.group_system"/>
+    <menuitem id="menu_aiops_incidents" name="Incidents" parent="menu_aiops_root"
+              action="action_aiops_incident" sequence="10"/>
+</odoo>

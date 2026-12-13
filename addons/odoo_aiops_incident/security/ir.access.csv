@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_aiops_user,odoo.aiops.incident operator,odoo.aiops.incident,odoo_aiops_incident.group_aiops_operator,ru,
+access_aiops_admin,odoo.aiops.incident admin,odoo.aiops.incident,base.group_system,crud,

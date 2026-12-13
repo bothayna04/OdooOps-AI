@@ -1,0 +1,17 @@
+global:
+  resolve_timeout: 1m
+route:
+  receiver: aiops-webhook
+  group_by: [alertname, instance]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 2m
+receivers:
+  - name: aiops-webhook
+    webhook_configs:
+      - url: http://aiops:8000/api/alerts
+        send_resolved: true
+        http_config:
+          authorization:
+            type: Bearer
+            credentials_file: /etc/alertmanager/webhook_token

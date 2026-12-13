@@ -1,0 +1,139 @@
+name: odooops-ai
+services:
+  db:
+    image: postgres:16.10
+    container_name: odooops_db
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/bootstrap.py}
+      POSTGRES_DB: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [internal]
+    restart: unless-stopped
+
+  odoo:
+    image: odoo:20.0-20261015
+    container_name: odooops_odoo
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: ${POSTGRES_PASSWORD:?missing}
+      ODOOOPS_SHARED_TOKEN: ${ODOOOPS_SHARED_TOKEN:?missing}
+    command: ["--database=odooops", "--no-database-list"]
+    ports:
+      - "127.0.0.1:8070:8069"
+    volumes:
+      - odoo_data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons:ro
+    networks: [internal]
+    restart: unless-stopped
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.26.0
+    container_name: odooops_blackbox
+    command: ["--config.file=/etc/blackbox/config.yml"]
+    volumes:
+      - ./monitoring/blackbox/config.yml:/etc/blackbox/config.yml:ro
+    networks: [internal]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    container_name: odooops_prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9095:9090"
+    networks: [internal]
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: odooops_alertmanager
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./secrets/alertmanager_token:/etc/alertmanager/webhook_token:ro
+    ports:
+      - "127.0.0.1:9096:9093"
+    networks: [internal]
+    restart: unless-stopped
+
+  aiops:
+    build:
+      context: ./aiops_api
+    container_name: odooops_aiops
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_USER: odoo
+      SQLITE_PATH: /app/data/state.sqlite3
+      JOBS_PATH: /shared/jobs
+      LOGS_PATH: /shared/logs
+      BACKUPS_PATH: /backups
+      ODOO_ENDPOINT: http://odoo:8069/odooops/incidents
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434/api/generate}
+    ports:  
+      - "127.0.0.1:8088:8000"
+    volumes:
+      - ./runtime/data:/app/data
+      - ./runtime/jobs:/shared/jobs
+      - ./runtime/logs:/shared/logs:ro
+      - ./backups:/backups:ro
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [internal]
+    restart: unless-stopped
+
+
+  runner:
+    build:
+      context: .
+      dockerfile: runner/Dockerfile
+    container_name: odooops_runner
+    env_file: .env
+    environment:
+      JOBS_PATH: /shared/jobs
+      LOGS_PATH: /shared/logs
+      BACKUPS_PATH: /backups
+      POSTGRES_USER: odoo
+      ODOO_CONTAINER: odooops_odoo
+      POSTGRES_CONTAINER: odooops_db
+    volumes:
+      # Acces tres privilegie - pour prototype local uniquement.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./runtime/jobs:/shared/jobs
+      - ./runtime/logs:/shared/logs
+      - ./backups:/backups
+    networks: [internal]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.12.6
+    profiles: [ai]
+    container_name: odooops_ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    networks: [internal]
+    restart: unless-stopped
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  odoo_data:
+  prometheus_data:
+  ollama_data:

@@ -1,0 +1,13 @@
+.git
+.github
+.env
+secrets
+runtime
+backups
+__pycache__
+.pytest_cache
+.ruff_cache
+.venv
+*.pyc
+*.log
+docs

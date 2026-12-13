@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="310" viewBox="0 0 1200 310" role="img" aria-labelledby="title desc">
+ <title id="title">OdooOps AI — ERP Observability &amp; AIOps</title>
+ <desc id="desc">Pastel lavender, blush and mint project banner.</desc>
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#FAEAF4"/><stop offset=".56" stop-color="#E8E2FA"/><stop offset="1" stop-color="#DAF3EC"/></linearGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#76618D" stroke-opacity=".08"/></pattern>
+ </defs>
+ <rect width="1200" height="310" rx="25" fill="url(#bg)"/><rect width="1200" height="310" rx="25" fill="url(#grid)"/>
+ <rect x="65" y="53" width="6" height="200" rx="3" fill="#B38BC6"/>
+ <text x="92" y="92" font-family="Arial,sans-serif" font-size="17" letter-spacing="3" fill="#76578F">ENGINEERING PORTFOLIO · ACADEMIC PROJECT</text>
+ <text x="89" y="168" font-family="Arial,sans-serif" font-size="65" font-weight="700" fill="#413453">OdooOps AI</text>
+ <text x="93" y="212" font-family="Arial,sans-serif" font-size="23" fill="#584766">ERP Observability · Intelligent Automation</text>
+ <text x="93" y="254" font-family="Arial,sans-serif" font-size="16" letter-spacing="1.5" fill="#76578F">ODOO  /  AIOPS  /  DEVOPS  /  GENERATIVE AI</text>
+ <g fill="none" stroke="#9980C0" stroke-width="2" opacity=".65">
+  <circle cx="1007" cy="154" r="118"/><circle cx="1007" cy="154" r="88" stroke-dasharray="4 9"/>
+  <path d="M878 176h46l22-36 26 60 37-101 27 69h50"/>
+  <path d="M923 76l-34-28M1092 76l33-28M923 232l-34 28M1092 232l33 28"/>
+ </g>
+ <g fill="#A17CC2"><circle cx="889" cy="48" r="5"/><circle cx="1125" cy="48" r="5"/><circle cx="889" cy="260" r="5"/><circle cx="1125" cy="260" r="5"/></g>
+ <circle cx="1007" cy="99" r="5" fill="#75B5A6"/>
+</svg>

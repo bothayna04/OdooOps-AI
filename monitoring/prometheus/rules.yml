@@ -1,0 +1,10 @@
+groups:
+  - name: odooops
+    rules:
+      - alert: OdooUnavailable
+        expr: probe_success{job="odoo_http"} == 0
+        for: 45s
+        labels:
+          severity: high
+        annotations:
+          summary: "Sonde HTTP Odoo indisponible pendant au moins 45 secondes"

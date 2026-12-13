@@ -1,0 +1,14 @@
+---
+- name: Sauvegarde PostgreSQL et filestore de demonstration
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Executer sauvegarde avec validations et retention
+      ansible.builtin.command:
+        cmd: python -m runner.backup_ops backup
+        chdir: /workspace
+      register: backup_out
+      changed_when: true
+    - name: Afficher le resultat public de la sauvegarde
+      ansible.builtin.debug:
+        var: backup_out.stdout_lines

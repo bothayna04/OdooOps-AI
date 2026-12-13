@@ -1,0 +1,14 @@
+---
+- name: Verification isolee de restauration PostgreSQL et filestore
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Restaurer le dernier dump dans une base temporaire puis tester sa lecture
+      ansible.builtin.command:
+        cmd: python -m runner.backup_ops restore-test
+        chdir: /workspace
+      register: restore_out
+      changed_when: true
+    - name: Afficher le rapport de validation
+      ansible.builtin.debug:
+        var: restore_out.stdout_lines

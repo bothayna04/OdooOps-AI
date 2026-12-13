@@ -1,0 +1,9 @@
+services:
+  prometheus:
+    user: "65534:65534"
+
+  alertmanager:
+    user: "65534:65534"
+
+  blackbox:
+    user: "65534:65534"
